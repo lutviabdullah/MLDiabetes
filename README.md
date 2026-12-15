@@ -1,10 +1,101 @@
-# MLDiabetes
+<div align="center">
 
-This project is a machine learning pipeline that uses a Support Vector Machine (SVM) to predict diabetes based on the PIMA Diabetes Dataset.  
+# 🩺 Diabetes Prediction with Machine Learning
 
-- The notebook imports numpy and pandas for data manipulation, alongside scikit-learn modules for preprocessing, splitting, modeling, and evaluation.
-- It loads a dataset of 768 patient records with 8 medical predictor variables (such as Pregnancies, Glucose, BloodPressure, BMI, and Age) and 1 target variable (Outcome). The data shows a class imbalance, containing 500 non-diabetic cases and 268 diabetic cases. Grouping the data by outcome reveals that individuals with diabetes have higher average values across features like Glucose (141.25 vs 109.98) and Age (37.06 vs 31.19).
-- The predictor variables are separated from the target labels. Because SVMs are sensitive to the scale of input features, the project applies StandardScaler to standardize the dataset.
-- The standardized data is split into an 80% training set (614 records) and a 20% test set (154 records). Stratified sampling is used to maintain the ratio of diabetic to non-diabetic cases in both splits. The model utilized is an SVM classifier configured with a linear kernel.  
-- The trained model achieves an accuracy of approximately 78.66% on the training data and 77.27% on the testing data, indicating a consistent fit without severe overfitting.
-- The notebook concludes by building an inference block that accepts a raw tuple of patient data, reshapes it as a NumPy array, scales it using the previously fitted StandardScaler, and outputs a classification of "diabetic" or "not diabetic".
+**End-to-end clinical risk classification pipeline evaluating supervised ML models on diagnostic health indicators.**
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/lutviabdullah/mldiabetes/blob/main/Diabetes_Prediction_Machine_Learning.ipynb)
+[![GitHub last commit](https://img.shields.io/github/last-commit/lutviabdullah/mldiabetes?style=flat-square)](https://github.com/lutviabdullah/mldiabetes/commits/main)
+[![GitHub repo size](https://img.shields.io/github/repo-size/lutviabdullah/mldiabetes?style=flat-square)](https://github.com/lutviabdullah/mldiabetes)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-blue?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
+[![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-ML%20Pipeline-F7931E?style=flat-square&logo=scikit-learn&logoColor=white)](https://scikit-learn.org/)
+
+[▶ Run in Google Colab](https://colab.research.google.com/github/lutviabdullah/mldiabetes/blob/main/Diabetes_Prediction_Machine_Learning.ipynb) • [📓 View Notebook](Diabetes_Prediction_Machine_Learning.ipynb) • [🐛 Report Issue](https://github.com/lutviabdullah/mldiabetes/issues)
+
+</div>
+
+---
+
+> [!IMPORTANT]
+> **Interactive Notebook:** Click the **Open in Colab** badge above to run every cell, modify feature thresholds, and test predictions directly in your browser with zero local setup.
+
+## 🔄 Machine Learning Workflow
+
+```mermaid
+flowchart LR
+    A[Raw Diagnostic Data] --> B[Exploratory Data Analysis]
+    B --> C[Missing Value Imputation & Scaling]
+    C --> D[Train / Test Split]
+    D --> E{Model Training & Tuning}
+    E --> F[Logistic Regression]
+    E --> G[Random Forest / XGBoost]
+    E --> H[SVM / KNN]
+    F & G & H --> I[ROC-AUC, Recall & F1 Evaluation]
+```
+
+---
+
+## 📂 Interactive Project Explorer
+
+<details>
+<summary><b>📊 1. Dataset Features & Clinical Variables (Click to expand)</b></summary>
+<br>
+
+| Feature | Description | Clinical Relevance |
+| :--- | :--- | :--- |
+| `Pregnancies` | Number of times pregnant | Gestational diabetes history risk factor |
+| `Glucose` | Plasma glucose concentration (2-hr OGTT) | Primary glycemic indicator |
+| `BloodPressure` | Diastolic blood pressure (mm Hg) | Cardiometabolic comorbidity marker |
+| `SkinThickness` | Triceps skinfold thickness (mm) | Subcutaneous adiposity proxy |
+| `Insulin` | 2-Hour serum insulin (mu U/ml) | Insulin resistance & beta-cell response |
+| `BMI` | Body mass index ($\text{kg/m}^2$) | Core metabolic syndrome metric |
+| `DiabetesPedigreeFunction` | Genetic predisposition score | Family history weighting |
+| `Age` | Age in years | Longitudinal risk stratification |
+| `Outcome` | Target class (`0` = Non-Diabetic, `1` = Diabetic) | Binary classification label |
+
+</details>
+
+<details>
+<summary><b>⚙️ 2. Run Locally in VS Code / Jupyter (Click to expand)</b></summary>
+<br>
+
+```bash
+# 1. Clone the repository
+git clone https://github.com/lutviabdullah/mldiabetes.git
+cd mldiabetes
+
+# 2. Create and activate a virtual environment
+python3 -m venv .venv
+source .venv/bin/activate
+
+# 3. Install core dependencies and open the notebook
+pip install numpy pandas scikit-learn matplotlib seaborn jupyter
+jupyter notebook Diabetes_Prediction_Machine_Learning.ipynb
+```
+
+</details>
+
+<details>
+<summary><b>📈 3. Model Comparison & Key Metrics (Click to expand)</b></summary>
+<br>
+
+> [!TIP]
+> In clinical screening tasks, prioritize **Recall (Sensitivity)** and **ROC-AUC** alongside Accuracy to minimize false negatives.
+
+| Model | Accuracy | Precision | Recall | F1-Score | ROC-AUC |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| Logistic Regression | — | — | — | — | — |
+| Random Forest | — | — | — | — | — |
+| Support Vector Machine (SVM) | — | — | — | — | — |
+| *Best Tuned Model* | **—** | **—** | **—** | **—** | **—** |
+
+*(Update the placeholders above with your final cross-validation scores from `Diabetes_Prediction_Machine_Learning.ipynb`.)*
+
+</details>
+
+<details>
+<summary><b>🗂️ 4. Repository Structure (Click to expand)</b></summary>
+<br>
+
+```text
+mldiabetes/
