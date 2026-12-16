@@ -1,146 +1,101 @@
 <div align="center">
 
-# 🩺💖 Predictive Health & Diabetes Risk ML
+# 🩺 Metabolic Risk Stratification & Clinical Triage
+### *From Binary Diabetes Classification to Leak-Free, Calibrated Decision Intelligence*
 
-**Turning clinical screening markers into early, interpretable risk insights — bridging machine learning, preventive health, and human-centered care.**
+[![Python](https://img.shields.io/badge/Python-3.11%2B-2E6F5E?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![scikit-learn](https://img.shields.io/badge/scikit--learn-Pipeline%20%26%20Calibration-182622?style=for-the-badge&logo=scikitlearn&logoColor=white)](https://scikit-learn.org/)
+[![SHAP](https://img.shields.io/badge/Explainability-SHAP%20Values-D97742?style=for-the-badge)](https://shap.readthedocs.io/)
+[![Domain](https://img.shields.io/badge/Focus-Clinical%20%26%20Public%20Health%20ML-2E6F5E?style=for-the-badge)](#-clinical-triage-simulation)
 
-[![Open In Colab](https://img.shields.io/badge/Open%20in%20Colab-Run%20Notebook-F9AB00?style=for-the-badge&logo=googlecolab&logoColor=white)](https://colab.research.google.com/github/lutviabdullah/mldiabetes/blob/main/Diabetes_Prediction_Machine_Learning.ipynb)
-[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
-[![Jupyter](https://img.shields.io/badge/Notebook-Jupyter-F37626?style=for-the-badge&logo=jupyter&logoColor=white)](Diabetes_Prediction_Machine_Learning.ipynb)
-[![Domain](https://img.shields.io/badge/Focus-Preventive%20Health%20%26%20ML-E91E63?style=for-the-badge&logo=heart&logoColor=white)](#-interactive-project-explorer)
-[![Last Commit](https://img.shields.io/github/last-commit/lutviabdullah/mldiabetes?style=for-the-badge&color=5C6BC0)](https://github.com/lutviabdullah/mldiabetes/commits/main)
-
-[▶ Launch in Colab](https://colab.research.google.com/github/lutviabdullah/mldiabetes/blob/main/Diabetes_Prediction_Machine_Learning.ipynb) • [📓 Inspect Notebook](Diabetes_Prediction_Machine_Learning.ipynb) • [🧭 End-to-End Flow](#-end-to-end-clinical-ml-pipeline) • [📂 Interactive Explorer](#-interactive-project-explorer)
+[**🧭 Overview**](#-overview) · [**🧪 Pipeline Architecture**](#-interactive-pipeline-explorer) · [**📊 Model Evolution**](#-model-evolution-baseline--calibrated-pipeline) · [**🩺 Triage Demo**](#-clinical-triage-simulation) · [**🗂️ Repo Map**](#-repository-map) · [**🚀 Quickstart**](#-quickstart)
 
 </div>
 
 ---
 
-> [!TIP]
-> **Zero-setup playground 🩺✨:** Click **Open in Colab** above to run `Diabetes_Prediction_Machine_Learning.ipynb` straight in your browser — explore the visual distributions, test feature thresholds, and inspect model predictions without installing anything locally.
+## 🧭 Overview
 
-## 🧭 End-to-End Clinical ML Pipeline
+Standard diabetes prediction tutorials often scale features before splitting data, treat biologically impossible zero measurements (`Glucose = 0`, `BMI = 0`, `Insulin = 0`) as valid lab readings, and return a raw `0` or `1` without uncertainty estimates or clinical guidance.
 
-```mermaid
-flowchart LR
-    A["🩺 Clinical Screening Data"] --> B["🔍 EDA & Cohort Checks"]
-    B --> C["🧼 Imputation & Scaling"]
-    C --> D["⚖️ Train / Test & CV Split"]
-    D --> E{"🤖 Model Arena"}
-    E --> F["📈 Logistic Regression"]
-    E --> G["🌲 Random Forest"]
-    E --> H["🚀 Gradient Boosting / SVM"]
-    F & G & H --> I["📏 Recall & ROC-AUC Audit"]
-    I --> J["💡 Early Risk Insights"]
-```
+This repository documents an end-to-end upgrade on the **768-record PIMA clinical dataset** (`diabetes.csv`):
+* **Baseline Model (`Diabetes_Prediction_Machine_Learning.ipynb`):** A `StandardScaler` + `Linear SVM` benchmark achieving **77.27% test accuracy** (`119 / 154` correct; `+12.2 pp` lift over the `65.10%` majority baseline).
+* **Upgraded Decision Engine (`ML_Diabetes_Decision.ipynb`):** A **leak-free `scikit-learn` pipeline** combining missing-lab imputation (`add_indicator=True`), metabolic feature engineering (`HOMA-IR` proxy, `Glucose/BMI` ratio, ADA/WHO screening cutoffs), **10-fold stratified cross-validation**, **sigmoid probability calibration**, and **patient-level SHAP triage recommendations**.
 
 ---
 
-## 📂 Interactive Project Explorer
+## 🧪 Interactive Pipeline Explorer
+
+Click any stage below to inspect the clinical logic and engineering choices behind the model:
 
 <details open>
-<summary><b>💖 1. Why This Matters (Click to collapse/expand)</b></summary>
+<summary><strong>1. Clinical Data Hygiene & Zero-Leakage Preprocessing</strong></summary>
 <br>
 
-Early metabolic risk rarely shows up as a single isolated number — glucose levels, BMI, blood pressure, family history, and age interact quietly long before a formal diagnosis.
-
-`CLINICAL BIOMARKERS → FEATURE SIGNALS → RISK STRATIFICATION → PREVENTIVE CARE`
-
-This project builds an end-to-end supervised machine learning pipeline in `Diabetes_Prediction_Machine_Learning.ipynb` to surface high-signal diagnostic patterns, benchmark classifiers fairly, and translate model outputs into clear, screening-friendly health insights.
-
+* **Biologically Invalid Zeros $\rightarrow$ `NaN`:** In `diabetes.csv`, zero values in `Glucose`, `BloodPressure`, `SkinThickness`, `Insulin`, and `BMI` represent unrecorded measurements rather than true physiological zeros. These are converted to `np.nan` prior to modeling.
+* **Missingness as Clinical Signal:** `SimpleImputer(strategy="median", add_indicator=True)` runs strictly *inside* the `Pipeline` after `train_test_split`, preventing test-set distribution leakage while preserving binary missing-lab indicators.
+* **Schema-Safe Transformations:** `.set_output(transform="pandas")` preserves feature names across preprocessing steps so inference on new patient records runs cleanly without unlabeled-array warnings.
 </details>
 
 <details>
-<summary><b>🧪 2. End-to-End Notebook Walkthrough (<code>Diabetes_Prediction_Machine_Learning.ipynb</code>)</b></summary>
+<summary><strong>2. Metabolic & Nutritional Feature Engineering</strong></summary>
 <br>
 
-| Stage | Notebook Focus | What Happens Here |
-| :--- | :--- | :--- |
-| **01 · Discovery** | Data Ingestion & Auditing | Inspects feature distributions, class balance, and physiologically implausible zero values |
-| **02 · Prep** | Cleaning & Preprocessing | Handles missing/zero clinical readings, scales continuous biomarkers, and prepares clean splits |
-| **03 · Modeling** | Supervised Training | Trains and compares interpretable baselines alongside tree-based and margin classifiers |
-| **04 · Evaluation** | Cross-Validation & Diagnostics | Benchmarks Recall, Precision, F1, and ROC-AUC to balance sensitivity against false alarms |
-| **05 · Translation** | Preventive Health Takeaways | Highlights top predictive biomarkers to support earlier screening and lifestyle intervention |
-
+Raw biomarkers are transformed into clinically interpretable metabolic indicators:
+* **`HOMA_IR_proxy`:** $(\text{Glucose} \times \text{Insulin}) / 405$ — approximates insulin resistance and combined glycemic–insulinemic load.
+* **`Glucose_BMI_ratio` & `Age_BMI_interaction`:** Captures non-linear compounding risk across age and adiposity.
+* **ADA / WHO Screening Flags:** Binary indicators for impaired fasting glucose ($\text{Glucose} \ge 100\text{ mg/dL}$) and clinical obesity ($\text{BMI} \ge 30\text{ kg/m}^2$).
 </details>
 
 <details>
-<summary><b>🧬 3. Clinical Biomarker Dictionary</b></summary>
+<summary><strong>3. 10-Fold Stratified Benchmarking & Probability Calibration</strong></summary>
 <br>
 
-| Biomarker | What It Measures | Clinical Role |
-| :--- | :--- | :--- |
-| `Pregnancies` | Number of pregnancies | Captures gestational diabetes risk history |
-| `Glucose` | 2-hour plasma glucose (OGTT) | Primary glycemic control indicator |
-| `BloodPressure` | Diastolic blood pressure (mm Hg) | Cardiometabolic comorbidity marker |
-| `SkinThickness` | Triceps skinfold thickness (mm) | Subcutaneous adiposity proxy |
-| `Insulin` | 2-hour serum insulin (mu U/ml) | Insulin resistance & beta-cell response signal |
-| `BMI` | Body mass index ($\text{kg/m}^2$) | Core metabolic risk factor |
-| `DiabetesPedigreeFunction` | Genetic predisposition score | Family history risk weighting |
-| `Age` | Age in years | Longitudinal risk stratification |
-| `Outcome` | Diagnostic target (`0` / `1`) | Binary classification label |
-
-</details>
-
-<details>
-<summary><b>📊 4. Model Benchmarking & Clinical Scorecard</b></summary>
-<br>
-
-> [!NOTE]
-> In preventive health screening, raw accuracy can be misleading when classes are imbalanced — **Recall (Sensitivity)** and **ROC-AUC** are prioritized so high-risk individuals aren't missed.
-
-| Model | Accuracy | Precision | Recall | F1-Score | ROC-AUC | Status |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| Logistic Regression | — | — | — | — | — | Interpretable Baseline |
-| Random Forest | — | — | — | — | — | Ensemble |
-| Support Vector Machine (SVM) | — | — | — | — | — | Margin Classifier |
-| *Selected Champion* | **—** | **—** | **—** | **—** | **—** | **Recommended** |
-
-*(Fill in your final validation scores from the evaluation cells in `Diabetes_Prediction_Machine_Learning.ipynb`.)*
-
-</details>
-
-<details>
-<summary><b>💻 5. Quickstart: Run Locally</b></summary>
-<br>
-
-```bash
-# 1. Clone the repository
-git clone [https://github.com/lutviabdullah/mldiabetes.git](https://github.com/lutviabdullah/mldiabetes.git)
-cd mldiabetes
-
-# 2. Create and activate a clean virtual environment
-python3 -m venv .venv
-source .venv/bin/activate
-
-# 3. Install core dependencies & open the notebook
-pip install numpy pandas scikit-learn matplotlib seaborn jupyter
-jupyter notebook Diabetes_Prediction_Machine_Learning.ipynb
-```
-
-</details>
-
-<details>
-<summary><b>🗂️ 6. Repository Structure</b></summary>
-<br>
-
-```text
-mldiabetes/
-├── Diabetes_Prediction_Machine_Learning.ipynb   # End-to-end EDA, preprocessing, modeling & evaluation
-└── README.md                                    # Interactive project guide & quick-launch hub
-```
-
+* **Multi-Model Evaluation:** Benchmarks regularized `LogisticRegression (L2)`, `Linear SVM`, `RandomForestClassifier`, and `HistGradientBoostingClassifier` across **ROC-AUC**, **PR-AUC**, **Recall (Sensitivity)**, and **F1** using 10-fold `StratifiedKFold`.
+* **Sigmoid Probability Calibration:** Wraps the gradient-boosted pipeline in `CalibratedClassifierCV(method="sigmoid", cv=5)` and evaluates calibration quality via **Brier Score**.
+* **Screening-Oriented Thresholding:** Applies a `0.35` classification cutoff (rather than the default `0.50`) to prioritize sensitivity and reduce missed high-risk cases.
 </details>
 
 ---
 
-## 🌱 What's Next
-- [ ] Pin final evaluation metrics and confusion matrix / ROC plots directly inside the scorecard
-- [ ] Add SHAP feature-contribution plots for individual risk explainability
-- [ ] Wrap the top model in a lightweight **Streamlit** interactive health-risk demo
+## 📊 Model Evolution: Baseline → Calibrated Pipeline
 
-<div align="center">
+| Dimension | V1: Baseline Classifier | V2: Calibrated Decision Engine |
+| :--- | :--- | :--- |
+| **Notebook** | `Diabetes_Prediction_Machine_Learning.ipynb` | `ML_Diabetes_Decision.ipynb` |
+| **Preprocessing** | Global `StandardScaler` on raw values | Leak-free `Pipeline` (`NaN` zero-fix + median imputation + missingness flags) |
+| **Feature Space** | 8 raw clinical features | 8 raw features + 5 engineered metabolic features + missingness indicators |
+| **Estimator** | `SVC(kernel="linear")` | `HistGradientBoostingClassifier` + `CalibratedClassifierCV` |
+| **Validation** | Single 80/20 split (`77.27%` accuracy) | 10-fold `StratifiedKFold` (`ROC-AUC`, `PR-AUC`, `Recall`, `F1`, `Brier Score`) |
+| **Output & UX** | Binary `"diabetic"` / `"not diabetic"` string | Calibrated risk probability, 3-tier clinical protocol, and top 3 SHAP drivers |
 
-*Built with curiosity, clean clinical data, and a soft spot for preventive health 🩺✨*
+<details>
+<summary><strong>🖼️ View Baseline Diagnostic Visuals Included in Repo</strong></summary>
+<br>
 
-</div>
+* `Diabetes 1 .png` — Class distribution & feature separation diagnostics from the baseline study.
+* `Diabates 2 .png` — Baseline model evaluation & prediction behavior visual.
+</details>
+
+---
+
+## 🩺 Clinical Triage Simulation
+
+`assess_patient_risk(patient_record)` converts individual biomarker inputs into a calibrated probability, assigns a care tier, and surfaces the top three SHAP drivers behind that prediction:
+
+<details>
+<summary><strong>Click to inspect sample patient input & structured triage output</strong></summary>
+<br>
+
+**Input Record:**
+```json
+{
+  "Pregnancies": 5,
+  "Glucose": 166,
+  "BloodPressure": 72,
+  "SkinThickness": 19,
+  "Insulin": 175,
+  "BMI": 25.8,
+  "DiabetesPedigreeFunction": 0.587,
+  "Age": 51
+}
